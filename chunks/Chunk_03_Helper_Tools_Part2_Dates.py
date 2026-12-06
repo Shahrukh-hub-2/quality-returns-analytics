@@ -88,7 +88,7 @@ def parse_dates(s, rules):
 
     dates = pd.to_datetime(pd.DataFrame({"year": y, "month": m, "day": d}), errors="coerce")  # 31/02 -> invalid
     dates = dates.astype("datetime64[ns]")
-    quality = np.select([txt.isna(), dates.isna(), ambiguous], ["Missing", "Invalid", "Ambiguous"], "Valid")
+    quality = np.select([txt.isna(), dates.isna(), ambiguous.fillna(False).astype(bool)], ["Missing", "Invalid", "Ambiguous"], "Valid")
     return dates, fmt, pd.Series(quality, index=s.index)
 
 

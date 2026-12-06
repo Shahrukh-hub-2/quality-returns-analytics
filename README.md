@@ -1,6 +1,54 @@
 # Quality Returns Analytics Pipeline
 
-A repeatable pandas pipeline that turns five messy retail files (returns, orders, product master, refunds, calendar) into a clean, reconciled returns-vs-refunds analysis, with a machine-learning forecast.
+**Python (pandas, scikit-learn) pipeline that cleans five messy retail files, matches every return to its order and refund, flags where money doesn't add up, and forecasts the next 6 months of returns and refunds.**
+
+![Forecast chart](images/forecast_chart.png)
+
+## Results
+
+Run on a 120,000-return test dataset (90,000 orders, 86,000 refunds, 12,000 products):
+
+| What | Result |
+|---|---|
+| Bad or unreadable dates fixed | 90,901 → 0 |
+| Returns matched to an order line | 96% |
+| Duplicate records removed (all logged) | 3,000 |
+| Validation checks passed | 21 of 21 |
+| Records sent to the exception report | 11,541 errors, 235,956 warnings |
+| Source-to-output reconciliation | Rows, units and money all balance |
+
+**Returns vs refunds, per order:**
+
+| Classification | Orders |
+|---|---|
+| Returned - Not Refunded | 27,013 |
+| Other Currency - Not Compared | 18,605 |
+| Under-Refunded | 13,370 |
+| No Return Or Refund | 9,584 |
+| Refund Without Valid Return | 9,229 |
+| Over-Refunded | 6,472 |
+| Orphan Order (refund/return with no order) | 4,300 |
+| Return Rejected - No Refund | 2,001 |
+| Returned - Refund Pending | 1,855 |
+| Refund Not Completed | 1,824 |
+
+**Forecast test (last 6 months held back):** simple methods beat the Random Forest on this data, so the pipeline picked them:
+
+| Target | Random Forest error | Best method | Its error |
+|---|---|---|---|
+| Refunds paid (GBP / month) | 5.9% | Last month | 3.8% |
+| Units returned / month | 3.9% | 3-month average | 2.5% |
+
+## Try it yourself (fake sample data)
+
+The real data files are not shared. To run the pipeline, create a small fake dataset first:
+
+```bash
+pip install -r requirements.txt
+python make_sample_data.py      # writes 5 fake, deliberately messy CSVs to data/
+```
+
+Then open `Quality_Returns_Pipeline.ipynb` and **Run All**. Results appear in `data/output/run_<date_time>/`.
 
 ## What it does
 
@@ -26,16 +74,6 @@ A repeatable pandas pipeline that turns five messy retail files (returns, orders
 - **Reconciliation.** Source - logged duplicates + listed filled-in values = output, for rows, quantities and money.
 - **Honest ML.** The model must beat "last month" and "3-month average" on held-back months, or the simpler method is used.
 
-## How to run
-
-```bash
-pip install -r requirements.txt
-```
-
-1. Put the five CSV files in a `data` folder (file names must contain `return`, `order`, `product`, `refund`, `calendar`).
-2. Open `Quality_Returns_Pipeline.ipynb` and **Run All**, or run the chunks 01-13 in order.
-3. Results appear in `data/output/run_<date_time>/`.
-
 ## Outputs
 
 | File | Contents |
@@ -48,4 +86,4 @@ pip install -r requirements.txt
 | `05_management_summary.xlsx` | KPIs, returns vs refunds, trends by month, category, reason, channel |
 | `06_forecast.xlsx` / `06_forecast_chart.png` | Forecast, accuracy test, feature importance |
 
-Data files are not included in this repository.
+Real data files are not included in this repository; `make_sample_data.py` creates fake ones.
