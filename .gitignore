@@ -1,0 +1,8 @@
+data/*
+!data/.gitkeep
+output/
+*.csv
+*.xlsx
+__pycache__/
+.ipynb_checkpoints/
+.venv/
