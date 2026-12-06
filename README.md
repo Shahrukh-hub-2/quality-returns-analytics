@@ -63,7 +63,7 @@ Then open `Quality_Returns_Pipeline.ipynb` and **Run All**. Results appear in `d
 | Missing values | 09 | Filled only from safe sources (qty x price, same order, order line); otherwise labelled or flagged |
 | Checks | 10 | Orphans, style mismatches, malformed IDs, value mismatches, other currencies |
 | Joins + analysis | 11 | Returns -> orders / products / calendar (validated, row-count checked); returns vs refunds per order with business classification |
-| Proof + reports | 12 | Source-to-output reconciliation, 12 validation checks, exception report, management summary |
+| Proof + reports | 12 | Source-to-output reconciliation, 21 validation checks, exception report, management summary |
 | Forecast | 13 | Random Forest vs simple baselines, tested on held-back months; best method forecasts 6 months |
 
 ## Key design decisions
